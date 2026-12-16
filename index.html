@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a35">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='.9em' font-size='52'%3E☁️%3C/text%3E%3C/svg%3E">
+  <title>Thời tiết Việt Nam</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #17213a;
+      background: #f3f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 0%, rgb(91 134 255 / 11%), transparent 34rem),
+        #f3f6fb;
+    }
+
+    button, select { font: inherit; }
+
+    .topbar {
+      color: #fff;
+      background: #111a35;
+      box-shadow: 0 8px 26px rgb(17 26 53 / 14%);
+    }
+
+    .topbar-inner, main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -.025em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-radius: 12px;
+      background: rgb(255 255 255 / 9%);
+      font-size: 20px;
+    }
+
+    .topbar-note {
+      color: #b6c2df;
+      font-size: 13px;
+    }
+
+    main { padding: 32px 0 46px; }
+
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #141d36;
+      font-size: clamp(26px, 4vw, 36px);
+      letter-spacing: -.045em;
+    }
+
+    .intro p {
+      margin: 7px 0 0;
+      color: #77829a;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control { display: grid; gap: 6px; }
+
+    .control label {
+      color: #717d95;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .09em;
+    }
+
+    select {
+      min-width: 190px;
+      height: 43px;
+      padding: 0 36px 0 13px;
+      border: 1px solid #e1e7f0;
+      border-radius: 11px;
+      outline: none;
+      color: #24314d;
+      background: #fff;
+      box-shadow: 0 3px 12px rgb(30 45 77 / 4%);
+    }
+
+    select:focus { border-color: #6d8cff; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      min-height: 246px;
+      padding: 30px 34px;
+      border-radius: 22px;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 78% 0%, rgb(116 158 255 / 42%), transparent 42%),
+        linear-gradient(118deg, #18264c, #293e76 62%, #355499);
+      box-shadow: 0 18px 38px rgb(34 54 102 / 17%);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -52px;
+      bottom: -156px;
+      width: 360px;
+      height: 260px;
+      border: 1px solid rgb(255 255 255 / 8%);
+      border-radius: 50%;
+      content: "";
+      box-shadow: 0 0 0 34px rgb(255 255 255 / 3%), 0 0 0 70px rgb(255 255 255 / 2%);
+      pointer-events: none;
+    }
+
+    .hero-copy, .hero-weather { position: relative; z-index: 1; }
+    .hero-city { margin: 0; font-size: clamp(22px, 3vw, 29px); letter-spacing: -.035em; }
+    .hero-date { margin: 8px 0 22px; color: #c1cce5; font-size: 13px; }
+    .hero-status { margin: 0; color: #e3eaf8; font-size: 15px; }
+    .hero-weather { min-width: 210px; text-align: right; align-self: center; }
+    .hero-icon { font-size: 55px; line-height: 1.1; filter: drop-shadow(0 5px 10px rgb(0 0 0 / 15%)); }
+    .hero-temp { margin-top: 2px; font-size: 56px; font-weight: 720; letter-spacing: -.065em; line-height: 1; }
+    .hero-range { margin-top: 9px; color: #d3def3; font-size: 13px; }
+    .hero-rain { margin-top: 6px; color: #c1cce5; font-size: 12px; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin: 16px 0 30px;
+    }
+
+    .metric {
+      min-height: 112px;
+      padding: 17px 18px;
+      border: 1px solid #e9edf4;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgb(25 42 74 / 3%);
+    }
+
+    .metric-label {
+      color: #8590a5;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .075em;
+    }
+
+    .metric-value {
+      margin-top: 12px;
+      color: #1b2844;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 13px;
+    }
+
+    h2 { margin: 0; color: #1b2640; font-size: 19px; letter-spacing: -.025em; }
+    .section-note { color: #8993a7; font-size: 12px; }
+
+    .forecast-strip {
+      display: grid;
+      grid-auto-columns: minmax(118px, 1fr);
+      grid-auto-flow: column;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      scrollbar-color: #c5cede transparent;
+      scrollbar-width: thin;
+    }
+
+    .day-card {
+      min-height: 149px;
+      padding: 15px 11px 13px;
+      border: 1px solid #e7ebf3;
+      border-radius: 15px;
+      color: #34415d;
+      background: #fff;
+      text-align: center;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .day-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(29 49 90 / 8%); }
+    .day-card[aria-pressed="true"] { border-color: #6b8bff; box-shadow: 0 0 0 3px rgb(107 139 255 / 13%); }
+    .day-weekday { color: #263451; font-size: 12px; font-weight: 700; }
+    .day-date { margin-top: 4px; color: #8993a7; font-size: 11px; }
+    .day-icon { margin: 10px 0 7px; font-size: 25px; }
+    .day-status {
+      min-height: 30px;
+      color: #68758d;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+    .day-temps { margin-top: 8px; color: #263451; font-size: 12px; font-weight: 700; }
+    .day-temps span { margin-left: 7px; color: #99a2b3; font-weight: 500; }
+
+    .table-section { margin-top: 29px; }
+    .table-card {
+      overflow: hidden;
+      border: 1px solid #e7ebf3;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgb(25 42 74 / 3%);
+    }
+
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: #f7f9fc; }
+    th {
+      padding: 12px 16px;
+      color: #8691a6;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 16px;
+      border-top: 1px solid #f0f2f6;
+      color: #596780;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    tbody tr { cursor: pointer; transition: background .12s ease; }
+    tbody tr:hover { background: #fff8df; }
+    tbody tr.selected { background: #f1f5ff; }
+    td:first-child { color: #22304c; font-weight: 700; }
+    .temp-high { color: #c65e39; font-weight: 700; }
+    .temp-low { color: #4283a9; font-weight: 700; }
+
+    .notice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-top: 20px;
+      padding: 13px 15px;
+      border: 1px solid #e6eaf1;
+      border-radius: 12px;
+      color: #748098;
+      background: rgb(255 255 255 / 75%);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .notice button {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      border: 1px solid #dfe5ef;
+      border-radius: 9px;
+      color: #34415d;
+      background: #fff;
+      cursor: pointer;
+    }
+    .notice button:hover { border-color: #9aadd5; }
+    .status { min-height: 18px; margin-top: 9px; color: #8791a5; font-size: 11px; }
+
+    @media (max-width: 760px) {
+      .topbar-inner, main { width: min(100% - 28px, 1180px); }
+      .topbar-note { display: none; }
+      main { padding-top: 24px; }
+      .intro { align-items: start; flex-direction: column; }
+      .controls { width: 100%; }
+      .control { flex: 1 1 170px; }
+      select { width: 100%; min-width: 0; }
+      .hero { min-height: 220px; padding: 23px 20px; }
+      .hero-weather { min-width: 130px; }
+      .hero-temp { font-size: 46px; }
+      .hero-icon { font-size: 44px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 24px; }
+      .metric { min-height: 98px; padding: 14px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 5px; }
+      .notice { align-items: start; flex-direction: column; }
+    }
+
+    @media (max-width: 420px) {
+      .brand { font-size: 14px; }
+      .hero { grid-template-columns: minmax(0, 1fr) auto; gap: 5px; padding: 20px 16px; }
+      .hero-weather { min-width: 102px; }
+      .hero-temp { font-size: 40px; }
+      .hero-icon { font-size: 37px; }
+      .hero-city { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">☁</span> Thời tiết Việt Nam</div>
+      <div class="topbar-note">Dự báo theo tỉnh thành · Cập nhật từ API thời tiết</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-label="Bộ lọc dự báo">
+      <div>
+        <h1>Dự báo thời tiết</h1>
+        <p>Chọn tỉnh thành và ngày để theo dõi thời tiết chi tiết.</p>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="province-select">TỈNH / THÀNH</label>
+          <select id="province-select" aria-label="Chọn tỉnh thành"></select>
+        </div>
+        <div class="control">
+          <label for="date-select">NGÀY DỰ BÁO</label>
+          <select id="date-select" aria-label="Chọn ngày dự báo"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero" aria-live="polite">
+      <div class="hero-copy">
+        <h2 class="hero-city" id="hero-city">Đang tải dự báo...</h2>
+        <p class="hero-date" id="hero-date"></p>
+        <p class="hero-status" id="hero-status"></p>
+      </div>
+      <div class="hero-weather">
+        <div class="hero-icon" id="hero-icon" aria-hidden="true">🌤️</div>
+        <div class="hero-temp" id="hero-temp">--°</div>
+        <div class="hero-range" id="hero-range"></div>
+        <div class="hero-rain" id="hero-rain"></div>
+      </div>
+    </section>
+
+    <section class="metric-grid" aria-label="Chỉ số thời tiết hiện tại">
+      <article class="metric"><div class="metric-label">ĐỘ ẨM</div><div class="metric-value" id="humidity">—</div></article>
+      <article class="metric"><div class="metric-label">GIÓ</div><div class="metric-value" id="wind">—</div></article>
+      <article class="metric"><div class="metric-label">CHẤT LƯỢNG KHÔNG KHÍ</div><div class="metric-value" id="air-quality">—</div></article>
+      <article class="metric"><div class="metric-label">CHỈ SỐ UV</div><div class="metric-value" id="uv">—</div></article>
+    </section>
+
+    <section aria-labelledby="forecast-heading">
+      <div class="section-heading">
+        <h2 id="forecast-heading">Dự báo 10 ngày</h2>
+        <div class="section-note">Chạm vào một ngày để xem chi tiết</div>
+      </div>
+      <div class="forecast-strip" id="forecast-strip"></div>
+    </section>
+
+    <section class="table-section" aria-labelledby="province-heading">
+      <div class="section-heading">
+        <h2 id="province-heading">Thời tiết các tỉnh thành</h2>
+        <div class="section-note" id="table-date"></div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>TỈNH / THÀNH</th><th>TÌNH TRẠNG</th><th>CAO NHẤT</th><th>THẤP NHẤT</th><th>KHẢ NĂNG MƯA</th></tr>
+            </thead>
+            <tbody id="province-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="notice">
+      <span id="data-note">Đang nạp dữ liệu dự báo đã lưu trong file.</span>
+      <button id="refresh-button" type="button">Thử cập nhật dữ liệu</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const API_URL = "https://eth.cnnd.vn/api-weather.htm";
+    const WEATHER_DATA = [{"province":"An Giang","address":"An Bi\u00ean, An Giang","date":"2026-12-16T00:00:00.000000","current":{"humidity":"72%","wind":{"direction":"\u0110\u0110B","index":"13","unit":" km/h"},"uv_index":{"index":"3.1","status":"(Trung b\u00ecnh)"}},"air":{"index":"80","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"34","low":"24","status":"Nhi\u1ec1u m\u00e2y","predictability":"2%"},{"date":"2026-12-17T00:00:00.000000","high":"35","low":"24","status":"N\u1eafng","predictability":"5%"},{"date":"2026-12-18T00:00:00.000000","high":"34","low":"24","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"},{"date":"2026-12-19T00:00:00.000000","high":"34","low":"25","status":"N\u1eafng nh\u1eb9","predictability":"25%"},{"date":"2026-12-20T00:00:00.000000","high":"34","low":"24","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"64%"},{"date":"2026-12-21T00:00:00.000000","high":"32","low":"22","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"61%"},{"date":"2026-12-22T00:00:00.000000","high":"35","low":"24","status":"B\u1eaft \u0111\u1ea7u c\u00f3 m\u00e2y, sau \u0111\u00f3 n\u1eafng tr\u1edf l\u1ea1i","predictability":"4%"},{"date":"2026-12-23T00:00:00.000000","high":"35","low":"25","status":"N\u1eafng xuy\u00ean qua m\u00e2y ti t\u00edch","predictability":"8%"},{"date":"2026-12-24T00:00:00.000000","high":"35","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o, ch\u1ee7 y\u1ebfu v\u00e0o bu\u1ed5i chi\u1ec1u mu\u1ed9n","predictability":"59%"},{"date":"2026-12-25T00:00:00.000000","high":"35","low":"23","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"}]},{"province":"B\u1eafc Ninh","address":"B\u1eafc Ninh, B\u1eafc Ninh","date":"2026-12-16T00:00:00.000000","current":{"humidity":"86%","wind":{"direction":"B\u0110B","index":"11","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"40","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"19","low":"14","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"90%"},{"date":"2026-12-17T00:00:00.000000","high":"18","low":"16","status":"C\u00f3 m\u00e2y","predictability":"12%"},{"date":"2026-12-18T00:00:00.000000","high":"22","low":"17","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"19","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"12","status":"V\u1eabn c\u00f2n m\u00e2y","predictability":"3%"},{"date":"2026-12-21T00:00:00.000000","high":"18","low":"12","status":"\u1ea4m h\u01a1n","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"17","low":"16","status":"N\u1eafng nh\u1eb9","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"19","low":"14","status":"C\u00f3 m\u00e2y","predictability":"7%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"12","status":"Nhi\u1ec1u m\u00e2y","predictability":"6%"},{"date":"2026-12-25T00:00:00.000000","high":"21","low":"15","status":"Nhi\u1ec1u n\u1eafng","predictability":"2%"}]},{"province":"C\u00e0 Mau","address":"C\u00e0 Mau, C\u00e0 Mau","date":"2026-12-16T00:00:00.000000","current":{"humidity":"67%","wind":{"direction":"\u0110\u0110B","index":"15","unit":" km/h"},"uv_index":{"index":"3.2","status":"(Trung b\u00ecnh)"}},"air":{"index":"66","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"35","low":"25","status":"C\u00f3 th\u1ec3 c\u00f3 m\u01b0a r\u00e0o","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"35","low":"25","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"35","low":"25","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"25%"},{"date":"2026-12-19T00:00:00.000000","high":"35","low":"26","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"55%"},{"date":"2026-12-20T00:00:00.000000","high":"34","low":"26","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"73%"},{"date":"2026-12-21T00:00:00.000000","high":"32","low":"23","status":"M\u01b0a r\u00e0o","predictability":"73%"},{"date":"2026-12-22T00:00:00.000000","high":"34","low":"25","status":"N\u1eafng nh\u1eb9","predictability":"7%"},{"date":"2026-12-23T00:00:00.000000","high":"35","low":"25","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"56%"},{"date":"2026-12-24T00:00:00.000000","high":"35","low":"25","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o, ch\u1ee7 y\u1ebfu v\u00e0o bu\u1ed5i chi\u1ec1u mu\u1ed9n","predictability":"61%"},{"date":"2026-12-25T00:00:00.000000","high":"34","low":"24","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"}]},{"province":"C\u1ea7n Th\u01a1","address":"C\u1ea7n Th\u01a1, C\u1ea7n Th\u01a1","date":"2026-12-16T00:00:00.000000","current":{"humidity":"66%","wind":{"direction":"\u0110\u0110B","index":"11","unit":" km/h"},"uv_index":{"index":"3.1","status":"(Trung b\u00ecnh)"}},"air":{"index":"83","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"36","low":"25","status":"N\u1eafng nh\u1eb9","predictability":"2%"},{"date":"2026-12-17T00:00:00.000000","high":"36","low":"25","status":"Nhi\u1ec1u n\u1eafng","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"36","low":"25","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"1%"},{"date":"2026-12-19T00:00:00.000000","high":"37","low":"26","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"3%"},{"date":"2026-12-20T00:00:00.000000","high":"36","low":"25","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o, ch\u1ee7 y\u1ebfu v\u00e0o bu\u1ed5i chi\u1ec1u mu\u1ed9n","predictability":"67%"},{"date":"2026-12-21T00:00:00.000000","high":"35","low":"25","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"75%"},{"date":"2026-12-22T00:00:00.000000","high":"36","low":"23","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"5%"},{"date":"2026-12-23T00:00:00.000000","high":"35","low":"24","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"55%"},{"date":"2026-12-24T00:00:00.000000","high":"36","low":"23","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"36","low":"22","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"}]},{"province":"Cao B\u1eb1ng","address":"Cao B\u1eb1ng, Cao B\u1eb1ng","date":"2026-12-16T00:00:00.000000","current":{"humidity":"88%","wind":{"direction":"\u0110\u0110N","index":"7","unit":" km/h"},"uv_index":{"index":"0.5","status":"(Th\u1ea5p)"}},"air":{"index":"17","status":"Tuy\u1ec7t v\u1eddi"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"16","low":"12","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"57%"},{"date":"2026-12-17T00:00:00.000000","high":"15","low":"12","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"18","low":"14","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"17","low":"10","status":"M\u01b0a r\u00e0o","predictability":"68%"},{"date":"2026-12-20T00:00:00.000000","high":"16","low":"10","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"1%"},{"date":"2026-12-21T00:00:00.000000","high":"17","low":"10","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"12","status":"Nhi\u1ec1u n\u1eafng","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"21","low":"12","status":"C\u00f3 m\u00e2y","predictability":"12%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"13","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"4%"},{"date":"2026-12-25T00:00:00.000000","high":"24","low":"16","status":"N\u1eafng nh\u1eb9","predictability":"1%"}]},{"province":"\u0110\u00e0 N\u1eb5ng","address":"\u0110\u00e0 N\u1eb5ng, \u0110\u00e0 N\u1eb5ng","date":"2026-12-16T00:00:00.000000","current":{"humidity":"78%","wind":{"direction":"NTN","index":"6","unit":" km/h"},"uv_index":{"index":"2.6","status":"(Trung b\u00ecnh)"}},"air":{"index":"35","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"30","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-17T00:00:00.000000","high":"30","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-18T00:00:00.000000","high":"30","low":"24","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"55%"},{"date":"2026-12-19T00:00:00.000000","high":"31","low":"24","status":"N\u1eafng nh\u1eb9","predictability":"4%"},{"date":"2026-12-20T00:00:00.000000","high":"27","low":"22","status":"M\u01b0a r\u00e0o to","predictability":"98%"},{"date":"2026-12-21T00:00:00.000000","high":"25","low":"21","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"59%"},{"date":"2026-12-22T00:00:00.000000","high":"26","low":"22","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"},{"date":"2026-12-23T00:00:00.000000","high":"27","low":"23","status":"C\u00f3 m\u00e2y","predictability":"55%"},{"date":"2026-12-24T00:00:00.000000","high":"28","low":"23","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"58%"},{"date":"2026-12-25T00:00:00.000000","high":"28","low":"23","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"68%"}]},{"province":"\u0110\u1eafk L\u1eafk","address":"Tuy H\u00f2a, \u0110\u1eafk L\u1eafk","date":"2026-12-16T00:00:00.000000","current":{"humidity":"80%","wind":{"direction":"B","index":"11","unit":" km/h"},"uv_index":{"index":"2.2","status":"(Th\u1ea5p)"}},"air":{"index":"43","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"29","low":"24","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"59%"},{"date":"2026-12-17T00:00:00.000000","high":"30","low":"24","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"56%"},{"date":"2026-12-18T00:00:00.000000","high":"30","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"62%"},{"date":"2026-12-19T00:00:00.000000","high":"29","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-20T00:00:00.000000","high":"28","low":"24","status":"M\u01b0a r\u00e0o","predictability":"91%"},{"date":"2026-12-21T00:00:00.000000","high":"27","low":"22","status":"M\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-22T00:00:00.000000","high":"28","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"59%"},{"date":"2026-12-23T00:00:00.000000","high":"29","low":"25","status":"Nhi\u1ec1u m\u00e2y","predictability":"25%"},{"date":"2026-12-24T00:00:00.000000","high":"29","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"29","low":"24","status":"Nhi\u1ec1u m\u00e2y","predictability":"40%"}]},{"province":"\u0110i\u1ec7n Bi\u00ean","address":"\u0110i\u1ec7n Bi\u00ean, \u0110i\u1ec7n Bi\u00ean","date":"2026-12-16T00:00:00.000000","current":{"humidity":"90%","wind":{"direction":"\u0110","index":"4","unit":" km/h"},"uv_index":{"index":"0.8","status":"(Th\u1ea5p)"}},"air":{"index":"16","status":"Tuy\u1ec7t v\u1eddi"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"23","low":"16","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"24","low":"15","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"24","low":"15","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"24","low":"14","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"66%"},{"date":"2026-12-20T00:00:00.000000","high":"18","low":"12","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"7%"},{"date":"2026-12-21T00:00:00.000000","high":"19","low":"13","status":"M\u01b0a v\u00e0 m\u01b0a ph\u00f9n","predictability":"59%"},{"date":"2026-12-22T00:00:00.000000","high":"23","low":"13","status":"\u1ea4m h\u01a1n","predictability":"4%"},{"date":"2026-12-23T00:00:00.000000","high":"26","low":"14","status":"Nhi\u1ec1u m\u00e2y","predictability":"3%"},{"date":"2026-12-24T00:00:00.000000","high":"24","low":"13","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"5%"},{"date":"2026-12-25T00:00:00.000000","high":"27","low":"17","status":"N\u1eafng nh\u1eb9","predictability":"2%"}]},{"province":"\u0110\u1ed3ng Nai","address":"Bi\u00ean H\u00f2a, \u0110\u1ed3ng Nai","date":"2026-12-16T00:00:00.000000","current":{"humidity":"67%","wind":{"direction":"TB","index":"7","unit":" km/h"},"uv_index":{"index":"2.0","status":"(Th\u1ea5p)"}},"air":{"index":"82","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"35","low":"26","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"4%"},{"date":"2026-12-17T00:00:00.000000","high":"35","low":"25","status":"Nhi\u1ec1u n\u1eafng","predictability":"6%"},{"date":"2026-12-18T00:00:00.000000","high":"36","low":"25","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"},{"date":"2026-12-19T00:00:00.000000","high":"36","low":"26","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"2%"},{"date":"2026-12-20T00:00:00.000000","high":"36","low":"25","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"2%"},{"date":"2026-12-21T00:00:00.000000","high":"36","low":"24","status":"Nhi\u1ec1u m\u00e2y","predictability":"21%"},{"date":"2026-12-22T00:00:00.000000","high":"34","low":"25","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"5%"},{"date":"2026-12-23T00:00:00.000000","high":"34","low":"24","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"25%"},{"date":"2026-12-24T00:00:00.000000","high":"34","low":"25","status":"M\u00e2y ng\u00e0y c\u00e0ng nhi\u1ec1u","predictability":"5%"},{"date":"2026-12-25T00:00:00.000000","high":"35","low":"24","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"2%"}]},{"province":"\u0110\u1ed3ng Th\u00e1p","address":"B\u1ebfn Tranh, \u0110\u1ed3ng Th\u00e1p","date":"2026-12-16T00:00:00.000000","current":{"humidity":"61%","wind":{"direction":"\u0110\u0110B","index":"11","unit":" km/h"},"uv_index":{"index":"2.3","status":"(Th\u1ea5p)"}},"air":{"index":"80","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"36","low":"26","status":"N\u1eafng nh\u1eb9","predictability":"3%"},{"date":"2026-12-17T00:00:00.000000","high":"35","low":"26","status":"Nhi\u1ec1u n\u1eafng","predictability":"4%"},{"date":"2026-12-18T00:00:00.000000","high":"35","low":"26","status":"N\u1eafng nh\u1eb9","predictability":"1%"},{"date":"2026-12-19T00:00:00.000000","high":"36","low":"26","status":"N\u1eafng nh\u1eb9","predictability":"2%"},{"date":"2026-12-20T00:00:00.000000","high":"36","low":"25","status":"N\u1eafng nh\u1eb9","predictability":"2%"},{"date":"2026-12-21T00:00:00.000000","high":"35","low":"25","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"64%"},{"date":"2026-12-22T00:00:00.000000","high":"37","low":"24","status":"Nhi\u1ec1u m\u00e2y","predictability":"6%"},{"date":"2026-12-23T00:00:00.000000","high":"36","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"66%"},{"date":"2026-12-24T00:00:00.000000","high":"37","low":"24","status":"Nhi\u1ec1u m\u00e2y","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"34","low":"25","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"}]},{"province":"Gia Lai","address":"Quy Nh\u01a1n, Gia Lai","date":"2026-12-16T00:00:00.000000","current":{"humidity":"84%","wind":{"direction":"TB","index":"11","unit":" km/h"},"uv_index":{"index":"2.6","status":"(Trung b\u00ecnh)"}},"air":{"index":"42","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"30","low":"24","status":"N\u1eafng nh\u1eb9","predictability":"25%"},{"date":"2026-12-17T00:00:00.000000","high":"30","low":"24","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"75%"},{"date":"2026-12-18T00:00:00.000000","high":"29","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"70%"},{"date":"2026-12-19T00:00:00.000000","high":"29","low":"24","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"25%"},{"date":"2026-12-20T00:00:00.000000","high":"28","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"87%"},{"date":"2026-12-21T00:00:00.000000","high":"27","low":"21","status":"M\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-22T00:00:00.000000","high":"29","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-23T00:00:00.000000","high":"29","low":"24","status":"Nhi\u1ec1u m\u00e2y","predictability":"11%"},{"date":"2026-12-24T00:00:00.000000","high":"29","low":"23","status":"Nhi\u1ec1u m\u00e2y","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"30","low":"24","status":"M\u00e2y ng\u00e0y c\u00e0ng nhi\u1ec1u","predictability":"4%"}]},{"province":"H\u00e0 N\u1ed9i","address":"H\u00e0 N\u1ed9i, H\u00e0 N\u1ed9i","date":"2026-12-16T00:00:00.000000","current":{"humidity":"86%","wind":{"direction":"B\u0110B","index":"11","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"40","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"19","low":"14","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"90%"},{"date":"2026-12-17T00:00:00.000000","high":"18","low":"16","status":"C\u00f3 m\u00e2y","predictability":"12%"},{"date":"2026-12-18T00:00:00.000000","high":"22","low":"17","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"19","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"12","status":"V\u1eabn c\u00f2n m\u00e2y","predictability":"3%"},{"date":"2026-12-21T00:00:00.000000","high":"18","low":"12","status":"\u1ea4m h\u01a1n","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"17","low":"16","status":"N\u1eafng nh\u1eb9","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"19","low":"14","status":"C\u00f3 m\u00e2y","predictability":"7%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"12","status":"Nhi\u1ec1u m\u00e2y","predictability":"6%"},{"date":"2026-12-25T00:00:00.000000","high":"21","low":"15","status":"Nhi\u1ec1u n\u1eafng","predictability":"2%"}]},{"province":"H\u00e0 T\u0129nh","address":"H\u00e0 T\u0129nh, H\u00e0 T\u0129nh","date":"2026-12-16T00:00:00.000000","current":{"humidity":"89%","wind":{"direction":"BTB","index":"13","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"23","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"25","low":"19","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-17T00:00:00.000000","high":"22","low":"19","status":"C\u00f3 th\u1ec3 c\u00f3 m\u01b0a r\u00e0o","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"23","low":"20","status":"C\u00f3 m\u00e2y","predictability":"17%"},{"date":"2026-12-19T00:00:00.000000","high":"24","low":"14","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"58%"},{"date":"2026-12-20T00:00:00.000000","high":"16","low":"12","status":"M\u00e1t h\u01a1n","predictability":"10%"},{"date":"2026-12-21T00:00:00.000000","high":"25","low":"13","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"59%"},{"date":"2026-12-22T00:00:00.000000","high":"20","low":"16","status":"C\u00f3 m\u00e2y","predictability":"6%"},{"date":"2026-12-23T00:00:00.000000","high":"23","low":"18","status":"C\u00f3 m\u00e2y","predictability":"4%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"16","status":"M\u01b0a","predictability":"85%"},{"date":"2026-12-25T00:00:00.000000","high":"25","low":"21","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"}]},{"province":"H\u1ea3i Ph\u00f2ng","address":"H\u1ea3i Ph\u00f2ng, H\u1ea3i Ph\u00f2ng","date":"2026-12-16T00:00:00.000000","current":{"humidity":"85%","wind":{"direction":"\u0110\u0110B","index":"11","unit":" km/h"},"uv_index":{"index":"0.5","status":"(Th\u1ea5p)"}},"air":{"index":"40","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"21","low":"16","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-17T00:00:00.000000","high":"19","low":"17","status":"C\u00f3 m\u00e2y","predictability":"11%"},{"date":"2026-12-18T00:00:00.000000","high":"23","low":"18","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"20","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"61%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"11","status":"V\u1eabn c\u00f2n m\u00e2y","predictability":"4%"},{"date":"2026-12-21T00:00:00.000000","high":"18","low":"12","status":"B\u1eaft \u0111\u1ea7u c\u00f3 m\u00e2y, sau \u0111\u00f3 n\u1eafng tr\u1edf l\u1ea1i","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"20","low":"15","status":"M\u00e2y ng\u00e0y c\u00e0ng nhi\u1ec1u","predictability":"3%"},{"date":"2026-12-23T00:00:00.000000","high":"23","low":"16","status":"C\u00f3 m\u00e2y","predictability":"12%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"16","status":"Nhi\u1ec1u m\u00e2y","predictability":"25%"},{"date":"2026-12-25T00:00:00.000000","high":"21","low":"15","status":"N\u1eafng nh\u1eb9","predictability":"2%"}]},{"province":"H\u1ed3 Ch\u00ed Minh","address":"Th\u00e0nh ph\u1ed1 H\u1ed3 Ch\u00ed Minh, H\u1ed3 Ch\u00ed Minh","date":"2026-12-16T00:00:00.000000","current":{"humidity":"63%","wind":{"direction":"B\u0110B","index":"9","unit":" km/h"},"uv_index":{"index":"1.6","status":"(Th\u1ea5p)"}},"air":{"index":"83","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"36","low":"26","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"61%"},{"date":"2026-12-17T00:00:00.000000","high":"36","low":"25","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"63%"},{"date":"2026-12-18T00:00:00.000000","high":"36","low":"26","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"1%"},{"date":"2026-12-19T00:00:00.000000","high":"36","low":"26","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"1%"},{"date":"2026-12-20T00:00:00.000000","high":"36","low":"26","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"25%"},{"date":"2026-12-21T00:00:00.000000","high":"36","low":"26","status":"Nhi\u1ec1u m\u00e2y","predictability":"25%"},{"date":"2026-12-22T00:00:00.000000","high":"36","low":"25","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"70%"},{"date":"2026-12-23T00:00:00.000000","high":"36","low":"26","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"67%"},{"date":"2026-12-24T00:00:00.000000","high":"37","low":"26","status":"N\u1eafng xuy\u00ean qua m\u00e2y ti t\u00edch","predictability":"25%"},{"date":"2026-12-25T00:00:00.000000","high":"35","low":"25","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"}]},{"province":"Hu\u1ebf","address":"Hu\u1ebf, Hu\u1ebf","date":"2026-12-16T00:00:00.000000","current":{"humidity":"73%","wind":{"direction":"\u0110","index":"6","unit":" km/h"},"uv_index":{"index":"2.6","status":"(Trung b\u00ecnh)"}},"air":{"index":"23","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"31","low":"23","status":"Nhi\u1ec1u n\u1eafng","predictability":"13%"},{"date":"2026-12-17T00:00:00.000000","high":"29","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"86%"},{"date":"2026-12-18T00:00:00.000000","high":"29","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"84%"},{"date":"2026-12-19T00:00:00.000000","high":"30","low":"23","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"9%"},{"date":"2026-12-20T00:00:00.000000","high":"25","low":"19","status":"M\u01b0a r\u00e0o to","predictability":"98%"},{"date":"2026-12-21T00:00:00.000000","high":"22","low":"19","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"63%"},{"date":"2026-12-22T00:00:00.000000","high":"25","low":"20","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"61%"},{"date":"2026-12-23T00:00:00.000000","high":"27","low":"21","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-24T00:00:00.000000","high":"27","low":"22","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"64%"},{"date":"2026-12-25T00:00:00.000000","high":"26","low":"21","status":"Nhi\u1ec1u m\u00e2y","predictability":"5%"}]},{"province":"H\u01b0ng Y\u00ean","address":"H\u01b0ng Y\u00ean, H\u01b0ng Y\u00ean","date":"2026-12-16T00:00:00.000000","current":{"humidity":"85%","wind":{"direction":"B","index":"13","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"56","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"21","low":"16","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"70%"},{"date":"2026-12-17T00:00:00.000000","high":"19","low":"16","status":"C\u00f3 m\u00e2y","predictability":"10%"},{"date":"2026-12-18T00:00:00.000000","high":"23","low":"17","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-19T00:00:00.000000","high":"20","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"70%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"12","status":"M\u00e1t h\u01a1n","predictability":"5%"},{"date":"2026-12-21T00:00:00.000000","high":"19","low":"13","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"20","low":"16","status":"Nhi\u1ec1u m\u00e2y","predictability":"3%"},{"date":"2026-12-23T00:00:00.000000","high":"23","low":"17","status":"Nhi\u1ec1u m\u00e2y","predictability":"6%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"16","status":"C\u00f3 m\u00e2y","predictability":"8%"},{"date":"2026-12-25T00:00:00.000000","high":"21","low":"16","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"}]},{"province":"Kh\u00e1nh H\u00f2a","address":"Nha Trang, Kh\u00e1nh H\u00f2a","date":"2026-12-16T00:00:00.000000","current":{"humidity":"83%","wind":{"direction":"BTB","index":"11","unit":" km/h"},"uv_index":{"index":"0.9","status":"(Th\u1ea5p)"}},"air":{"index":"51","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"30","low":"24","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"80%"},{"date":"2026-12-17T00:00:00.000000","high":"30","low":"24","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"30","low":"23","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"58%"},{"date":"2026-12-19T00:00:00.000000","high":"30","low":"24","status":"Nhi\u1ec1u n\u1eafng","predictability":"6%"},{"date":"2026-12-20T00:00:00.000000","high":"29","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"84%"},{"date":"2026-12-21T00:00:00.000000","high":"28","low":"22","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"60%"},{"date":"2026-12-22T00:00:00.000000","high":"29","low":"24","status":"N\u1eafng nh\u1eb9","predictability":"19%"},{"date":"2026-12-23T00:00:00.000000","high":"29","low":"23","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"23%"},{"date":"2026-12-24T00:00:00.000000","high":"29","low":"23","status":"Nhi\u1ec1u m\u00e2y","predictability":"8%"},{"date":"2026-12-25T00:00:00.000000","high":"29","low":"24","status":"M\u00e2y ng\u00e0y c\u00e0ng nhi\u1ec1u","predictability":"2%"}]},{"province":"Lai Ch\u00e2u","address":"H\u00e0 Nam, Lai Ch\u00e2u","date":"2026-12-16T00:00:00.000000","current":{"humidity":"88%","wind":{"direction":"TTN","index":"6","unit":" km/h"},"uv_index":{"index":"0.7","status":"(Th\u1ea5p)"}},"air":{"index":"18","status":"Tuy\u1ec7t v\u1eddi"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"20","low":"15","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"71%"},{"date":"2026-12-17T00:00:00.000000","high":"19","low":"14","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"19","low":"15","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"19","low":"12","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"58%"},{"date":"2026-12-20T00:00:00.000000","high":"14","low":"9","status":"Nhi\u1ec1u m\u00e2y","predictability":"11%"},{"date":"2026-12-21T00:00:00.000000","high":"15","low":"12","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"7%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"12","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"6%"},{"date":"2026-12-23T00:00:00.000000","high":"21","low":"12","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"5%"},{"date":"2026-12-24T00:00:00.000000","high":"20","low":"13","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"24","low":"17","status":"N\u1eafng nh\u1eb9","predictability":"2%"}]},{"province":"L\u00e2m \u0110\u1ed3ng","address":"\u0110\u00e0 L\u1ea1t, L\u00e2m \u0110\u1ed3ng","date":"2026-12-16T00:00:00.000000","current":{"humidity":"61%","wind":{"direction":"\u0110B","index":"7","unit":" km/h"},"uv_index":{"index":"2.2","status":"(Th\u1ea5p)"}},"air":{"index":"58","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"27","low":"14","status":"M\u00e2y ng\u00e0y c\u00e0ng nhi\u1ec1u","predictability":"3%"},{"date":"2026-12-17T00:00:00.000000","high":"27","low":"13","status":"M\u01b0a d\u00f4ng tho\u00e1ng qua","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"27","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"27","low":"14","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-20T00:00:00.000000","high":"26","low":"15","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"64%"},{"date":"2026-12-21T00:00:00.000000","high":"21","low":"13","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"57%"},{"date":"2026-12-22T00:00:00.000000","high":"24","low":"16","status":"Nhi\u1ec1u m\u00e2y","predictability":"5%"},{"date":"2026-12-23T00:00:00.000000","high":"24","low":"15","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"55%"},{"date":"2026-12-24T00:00:00.000000","high":"24","low":"15","status":"C\u00f3 m\u00e2y","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"24","low":"16","status":"C\u01a1n m\u01b0a r\u00e0o","predictability":"56%"}]},{"province":"L\u1ea1ng S\u01a1n","address":"L\u1ea1ng S\u01a1n, L\u1ea1ng S\u01a1n","date":"2026-12-16T00:00:00.000000","current":{"humidity":"79%","wind":{"direction":"B\u0110B","index":"9","unit":" km/h"},"uv_index":{"index":"0.7","status":"(Th\u1ea5p)"}},"air":{"index":"17","status":"Tuy\u1ec7t v\u1eddi"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"14","low":"10","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"85%"},{"date":"2026-12-17T00:00:00.000000","high":"14","low":"11","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"17","low":"12","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-19T00:00:00.000000","high":"15","low":"8","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-20T00:00:00.000000","high":"11","low":"8","status":"Nhi\u1ec1u m\u00e2y","predictability":"1%"},{"date":"2026-12-21T00:00:00.000000","high":"18","low":"9","status":"\u1ea4m h\u01a1n","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"11","status":"Nhi\u1ec1u n\u1eafng","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"21","low":"12","status":"C\u00f3 m\u00e2y","predictability":"15%"},{"date":"2026-12-24T00:00:00.000000","high":"20","low":"12","status":"Nhi\u1ec1u m\u00e2y","predictability":"4%"},{"date":"2026-12-25T00:00:00.000000","high":"24","low":"15","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"1%"}]},{"province":"L\u00e0o Cai","address":"L\u00e0o Cai, L\u00e0o Cai","date":"2026-12-16T00:00:00.000000","current":{"humidity":"91%","wind":{"direction":"\u0110","index":"6","unit":" km/h"},"uv_index":{"index":"0.8","status":"(Th\u1ea5p)"}},"air":{"index":"23","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"23","low":"16","status":"C\u00f3 th\u1ec3 c\u00f3 m\u01b0a r\u00e0o","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"21","low":"16","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"21","low":"16","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"94%"},{"date":"2026-12-19T00:00:00.000000","high":"21","low":"12","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a ph\u00f9n","predictability":"84%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"10","status":"M\u00e1t h\u01a1n","predictability":"17%"},{"date":"2026-12-21T00:00:00.000000","high":"18","low":"12","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"8%"},{"date":"2026-12-22T00:00:00.000000","high":"20","low":"13","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"6%"},{"date":"2026-12-23T00:00:00.000000","high":"22","low":"14","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"7%"},{"date":"2026-12-24T00:00:00.000000","high":"22","low":"14","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-25T00:00:00.000000","high":"25","low":"18","status":"B\u1eaft \u0111\u1ea7u c\u00f3 m\u00e2y, sau \u0111\u00f3 n\u1eafng tr\u1edf l\u1ea1i","predictability":"2%"}]},{"province":"Ngh\u1ec7 An","address":"Vinh, Ngh\u1ec7 An","date":"2026-12-16T00:00:00.000000","current":{"humidity":"89%","wind":{"direction":"B","index":"11","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"53","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"24","low":"19","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"58%"},{"date":"2026-12-17T00:00:00.000000","high":"21","low":"19","status":"C\u00f3 m\u00e2y","predictability":"13%"},{"date":"2026-12-18T00:00:00.000000","high":"22","low":"19","status":"Nhi\u1ec1u m\u00e2y","predictability":"17%"},{"date":"2026-12-19T00:00:00.000000","high":"21","low":"13","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"56%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"12","status":"M\u00e1t h\u01a1n","predictability":"8%"},{"date":"2026-12-21T00:00:00.000000","high":"24","low":"13","status":"\u1ea4m h\u01a1n","predictability":"6%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"16","status":"C\u00f3 m\u00e2y","predictability":"6%"},{"date":"2026-12-23T00:00:00.000000","high":"22","low":"17","status":"C\u00f3 m\u00e2y","predictability":"3%"},{"date":"2026-12-24T00:00:00.000000","high":"20","low":"16","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"64%"},{"date":"2026-12-25T00:00:00.000000","high":"24","low":"21","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"}]},{"province":"Ninh B\u00ecnh","address":"Ninh B\u00ecnh, Ninh B\u00ecnh","date":"2026-12-16T00:00:00.000000","current":{"humidity":"85%","wind":{"direction":"B","index":"13","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"56","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"21","low":"16","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"70%"},{"date":"2026-12-17T00:00:00.000000","high":"19","low":"16","status":"C\u00f3 m\u00e2y","predictability":"10%"},{"date":"2026-12-18T00:00:00.000000","high":"23","low":"17","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-19T00:00:00.000000","high":"20","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"70%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"12","status":"M\u00e1t h\u01a1n","predictability":"5%"},{"date":"2026-12-21T00:00:00.000000","high":"19","low":"13","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"20","low":"16","status":"Nhi\u1ec1u m\u00e2y","predictability":"3%"},{"date":"2026-12-23T00:00:00.000000","high":"23","low":"17","status":"Nhi\u1ec1u m\u00e2y","predictability":"6%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"16","status":"C\u00f3 m\u00e2y","predictability":"8%"},{"date":"2026-12-25T00:00:00.000000","high":"21","low":"16","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"}]},{"province":"Ph\u00fa Th\u1ecd","address":"Ph\u00fa Th\u1ecd, Ph\u00fa Th\u1ecd","date":"2026-12-16T00:00:00.000000","current":{"humidity":"91%","wind":{"direction":"N","index":"6","unit":" km/h"},"uv_index":{"index":"0.5","status":"(Th\u1ea5p)"}},"air":{"index":"101","status":"C\u00f3 h\u1ea1i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"20","low":"16","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-17T00:00:00.000000","high":"19","low":"16","status":"C\u00f3 m\u00e2y","predictability":"13%"},{"date":"2026-12-18T00:00:00.000000","high":"22","low":"18","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"25%"},{"date":"2026-12-19T00:00:00.000000","high":"21","low":"14","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"58%"},{"date":"2026-12-20T00:00:00.000000","high":"17","low":"13","status":"C\u00f3 m\u00e2y","predictability":"4%"},{"date":"2026-12-21T00:00:00.000000","high":"16","low":"12","status":"N\u1eafng","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"15","status":"Tr\u1eddi \u00e2m u","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"22","low":"16","status":"Nhi\u1ec1u m\u00e2y","predictability":"7%"},{"date":"2026-12-24T00:00:00.000000","high":"20","low":"16","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"8%"},{"date":"2026-12-25T00:00:00.000000","high":"20","low":"15","status":"N\u1eafng nh\u1eb9","predictability":"2%"}]},{"province":"Qu\u1ea3ng Ng\u00e3i","address":"Qu\u1ea3ng Ng\u00e3i, Qu\u1ea3ng Ng\u00e3i","date":"2026-12-16T00:00:00.000000","current":{"humidity":"80%","wind":{"direction":"T","index":"9","unit":" km/h"},"uv_index":{"index":"2.7","status":"(Trung b\u00ecnh)"}},"air":{"index":"42","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"29","low":"24","status":"C\u00f3 th\u1ec3 c\u00f3 m\u01b0a r\u00e0o","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"29","low":"23","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"30","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"72%"},{"date":"2026-12-19T00:00:00.000000","high":"29","low":"25","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"2%"},{"date":"2026-12-20T00:00:00.000000","high":"29","low":"22","status":"M\u01b0a r\u00e0o to","predictability":"94%"},{"date":"2026-12-21T00:00:00.000000","high":"26","low":"22","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"},{"date":"2026-12-22T00:00:00.000000","high":"27","low":"22","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"62%"},{"date":"2026-12-23T00:00:00.000000","high":"28","low":"23","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"56%"},{"date":"2026-12-24T00:00:00.000000","high":"28","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"67%"},{"date":"2026-12-25T00:00:00.000000","high":"28","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"}]},{"province":"Qu\u1ea3ng Ninh","address":"M\u00f3ng C\u00e1i, Qu\u1ea3ng Ninh","date":"2026-12-16T00:00:00.000000","current":{"humidity":"80%","wind":{"direction":"B\u0110B","index":"15","unit":" km/h"},"uv_index":{"index":"0.5","status":"(Th\u1ea5p)"}},"air":{"index":"30","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"19","low":"14","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o v\u00e0 m\u01b0a d\u00f4ng","predictability":"65%"},{"date":"2026-12-17T00:00:00.000000","high":"19","low":"17","status":"C\u00f3 th\u1ec3 c\u00f3 m\u01b0a r\u00e0o","predictability":"59%"},{"date":"2026-12-18T00:00:00.000000","high":"22","low":"14","status":"M\u01b0a d\u00f4ng","predictability":"93%"},{"date":"2026-12-19T00:00:00.000000","high":"17","low":"13","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"61%"},{"date":"2026-12-20T00:00:00.000000","high":"17","low":"12","status":"N\u1eafng nh\u1eb9","predictability":"1%"},{"date":"2026-12-21T00:00:00.000000","high":"15","low":"11","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"21","low":"13","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u00e2y v\u00e0 n\u1eafng","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"22","low":"14","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"65%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"14","status":"Nhi\u1ec1u m\u00e2y","predictability":"8%"},{"date":"2026-12-25T00:00:00.000000","high":"25","low":"17","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"}]},{"province":"Qu\u1ea3ng Tr\u1ecb","address":"Qu\u1ea3ng Tr\u1ecb, Qu\u1ea3ng Tr\u1ecb","date":"2026-12-16T00:00:00.000000","current":{"humidity":"74%","wind":{"direction":"\u0110\u0110B","index":"7","unit":" km/h"},"uv_index":{"index":"2.6","status":"(Trung b\u00ecnh)"}},"air":{"index":"18","status":"Tuy\u1ec7t v\u1eddi"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"31","low":"23","status":"Nhi\u1ec1u n\u1eafng","predictability":"15%"},{"date":"2026-12-17T00:00:00.000000","high":"29","low":"23","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"85%"},{"date":"2026-12-18T00:00:00.000000","high":"28","low":"23","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-19T00:00:00.000000","high":"30","low":"21","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"25%"},{"date":"2026-12-20T00:00:00.000000","high":"23","low":"18","status":"M\u01b0a, \u0111\u00f4i khi m\u01b0a l\u1edbn","predictability":"96%"},{"date":"2026-12-21T00:00:00.000000","high":"21","low":"19","status":"\u0110\u00f4i l\u00fac c\u00f3 m\u01b0a","predictability":"60%"},{"date":"2026-12-22T00:00:00.000000","high":"24","low":"20","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"},{"date":"2026-12-23T00:00:00.000000","high":"26","low":"21","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-24T00:00:00.000000","high":"26","low":"21","status":"M\u01b0a","predictability":"76%"},{"date":"2026-12-25T00:00:00.000000","high":"25","low":"21","status":"V\u1eabn c\u00f2n m\u00e2y","predictability":"4%"}]},{"province":"S\u01a1n La","address":"S\u01a1n La, S\u01a1n La","date":"2026-12-16T00:00:00.000000","current":{"humidity":"91%","wind":{"direction":"\u0110N","index":"7","unit":" km/h"},"uv_index":{"index":"0.5","status":"(Th\u1ea5p)"}},"air":{"index":"22","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"23","low":"16","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"22","low":"15","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"},{"date":"2026-12-18T00:00:00.000000","high":"26","low":"16","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-19T00:00:00.000000","high":"24","low":"13","status":"Kh\u1ea3 n\u0103ng c\u00f3 m\u01b0a","predictability":"55%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"10","status":"M\u00e1t h\u01a1n","predictability":"8%"},{"date":"2026-12-21T00:00:00.000000","high":"13","low":"9","status":"N\u1eafng nh\u1eb9","predictability":"4%"},{"date":"2026-12-22T00:00:00.000000","high":"21","low":"13","status":"\u1ea4m h\u01a1n","predictability":"3%"},{"date":"2026-12-23T00:00:00.000000","high":"23","low":"13","status":"N\u1eafng nh\u1eb9","predictability":"4%"},{"date":"2026-12-24T00:00:00.000000","high":"22","low":"13","status":"N\u1eafng nh\u1eb9","predictability":"6%"},{"date":"2026-12-25T00:00:00.000000","high":"25","low":"17","status":"Nhi\u1ec1u n\u1eafng","predictability":"1%"}]},{"province":"T\u00e2y Ninh","address":"T\u00e2y Ninh, T\u00e2y Ninh","date":"2026-12-16T00:00:00.000000","current":{"humidity":"65%","wind":{"direction":"TB","index":"9","unit":" km/h"},"uv_index":{"index":"1.9","status":"(Th\u1ea5p)"}},"air":{"index":"89","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"35","low":"24","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"3%"},{"date":"2026-12-17T00:00:00.000000","high":"34","low":"24","status":"Nhi\u1ec1u n\u1eafng","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"35","low":"24","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"2%"},{"date":"2026-12-19T00:00:00.000000","high":"36","low":"25","status":"Tr\u1eddi \u00e2m u","predictability":"2%"},{"date":"2026-12-20T00:00:00.000000","high":"35","low":"25","status":"Tr\u1eddi \u00e2m u","predictability":"2%"},{"date":"2026-12-21T00:00:00.000000","high":"34","low":"25","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"12%"},{"date":"2026-12-22T00:00:00.000000","high":"38","low":"24","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"3%"},{"date":"2026-12-23T00:00:00.000000","high":"38","low":"25","status":"N\u1eafng nh\u1eb9","predictability":"5%"},{"date":"2026-12-24T00:00:00.000000","high":"38","low":"25","status":"N\u1eafng xuy\u00ean qua m\u00e2y ti t\u00edch","predictability":"5%"},{"date":"2026-12-25T00:00:00.000000","high":"34","low":"25","status":"M\u00e2y thay \u0111\u1ed5i","predictability":"49%"}]},{"province":"Th\u00e1i Nguy\u00ean","address":"Th\u00e1i Nguy\u00ean, Th\u00e1i Nguy\u00ean","date":"2026-12-16T00:00:00.000000","current":{"humidity":"90%","wind":{"direction":"B","index":"9","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"33","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"19","low":"14","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"18","low":"15","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"21","low":"17","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-19T00:00:00.000000","high":"19","low":"13","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"55%"},{"date":"2026-12-20T00:00:00.000000","high":"16","low":"12","status":"V\u1eabn c\u00f2n m\u00e2y","predictability":"2%"},{"date":"2026-12-21T00:00:00.000000","high":"17","low":"12","status":"N\u1eafng","predictability":"1%"},{"date":"2026-12-22T00:00:00.000000","high":"20","low":"15","status":"Nhi\u1ec1u n\u1eafng","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"22","low":"15","status":"Nhi\u1ec1u m\u00e2y","predictability":"8%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"16","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"6%"},{"date":"2026-12-25T00:00:00.000000","high":"21","low":"15","status":"N\u1eafng nh\u1eb9","predictability":"2%"}]},{"province":"Thanh H\u00f3a","address":"Thanh H\u00f3a, Thanh H\u00f3a","date":"2026-12-16T00:00:00.000000","current":{"humidity":"88%","wind":{"direction":"B","index":"13","unit":" km/h"},"uv_index":{"index":"0.6","status":"(Th\u1ea5p)"}},"air":{"index":"60","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"21","low":"17","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-17T00:00:00.000000","high":"20","low":"17","status":"C\u00f3 m\u00e2y","predictability":"10%"},{"date":"2026-12-18T00:00:00.000000","high":"24","low":"18","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-19T00:00:00.000000","high":"21","low":"14","status":"M\u1ed9t hai c\u01a1n m\u01b0a r\u00e0o ng\u1eafn","predictability":"55%"},{"date":"2026-12-20T00:00:00.000000","high":"15","low":"12","status":"M\u00e1t h\u01a1n","predictability":"4%"},{"date":"2026-12-21T00:00:00.000000","high":"18","low":"12","status":"N\u1eafng nh\u1eb9","predictability":"2%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"16","status":"C\u00f3 m\u00e2y","predictability":"5%"},{"date":"2026-12-23T00:00:00.000000","high":"23","low":"17","status":"Nhi\u1ec1u m\u00e2y","predictability":"4%"},{"date":"2026-12-24T00:00:00.000000","high":"20","low":"16","status":"C\u00f3 m\u00e2y","predictability":"10%"},{"date":"2026-12-25T00:00:00.000000","high":"25","low":"20","status":"N\u1eafng sau \u0111\u00f3 c\u00f3 \u00edt m\u00e2y","predictability":"1%"}]},{"province":"Tuy\u00ean Quang","address":"Tuy\u00ean Quang, Tuy\u00ean Quang","date":"2026-12-16T00:00:00.000000","current":{"humidity":"89%","wind":{"direction":"\u0110","index":"6","unit":" km/h"},"uv_index":{"index":"0.5","status":"(Th\u1ea5p)"}},"air":{"index":"22","status":"V\u1eeba ph\u1ea3i"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"19","low":"14","status":"Th\u1ec9nh tho\u1ea3ng c\u00f3 m\u01b0a v\u00e0 m\u01b0a d\u00f4ng","predictability":"60%"},{"date":"2026-12-17T00:00:00.000000","high":"18","low":"14","status":"C\u00f3 m\u00e2y","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"20","low":"16","status":"M\u01b0a d\u00f4ng \u1edf m\u1ed9t s\u1ed1 ph\u1ea7n trong khu v\u1ef1c","predictability":"55%"},{"date":"2026-12-19T00:00:00.000000","high":"19","low":"13","status":"M\u01b0a r\u00e0o to","predictability":"80%"},{"date":"2026-12-20T00:00:00.000000","high":"16","low":"12","status":"V\u1eabn c\u00f2n m\u00e2y","predictability":"4%"},{"date":"2026-12-21T00:00:00.000000","high":"15","low":"11","status":"N\u1eafng","predictability":"2%"},{"date":"2026-12-22T00:00:00.000000","high":"19","low":"14","status":"Tr\u1eddi \u00e2m u","predictability":"2%"},{"date":"2026-12-23T00:00:00.000000","high":"21","low":"15","status":"C\u00f3 m\u00e2y","predictability":"8%"},{"date":"2026-12-24T00:00:00.000000","high":"21","low":"15","status":"M\u00e2y tan v\u00e0 c\u00f3 m\u1ed9t ch\u00fat n\u1eafng","predictability":"7%"},{"date":"2026-12-25T00:00:00.000000","high":"24","low":"18","status":"N\u1eafng nh\u1eb9","predictability":"2%"}]},{"province":"V\u0129nh Long","address":"V\u0129nh Long, V\u0129nh Long","date":"2026-12-16T00:00:00.000000","current":{"humidity":"67%","wind":{"direction":"\u0110\u0110B","index":"9","unit":" km/h"},"uv_index":{"index":"3.1","status":"(Trung b\u00ecnh)"}},"air":{"index":"86","status":"X\u1ea5u"},"forecast":[{"date":"2026-12-16T00:00:00.000000","high":"36","low":"26","status":"N\u1eafng nh\u1eb9","predictability":"3%"},{"date":"2026-12-17T00:00:00.000000","high":"36","low":"25","status":"Nhi\u1ec1u n\u1eafng","predictability":"25%"},{"date":"2026-12-18T00:00:00.000000","high":"36","low":"25","status":"N\u1eafng nh\u1eb9","predictability":"1%"},{"date":"2026-12-19T00:00:00.000000","high":"36","low":"26","status":"Tr\u1eddi \u00e2m u","predictability":"2%"},{"date":"2026-12-20T00:00:00.000000","high":"36","low":"25","status":"Tr\u1eddi \u00e2m u","predictability":"25%"},{"date":"2026-12-21T00:00:00.000000","high":"35","low":"25","status":"Tr\u1eddi \u00e2m u","predictability":"23%"},{"date":"2026-12-22T00:00:00.000000","high":"36","low":"24","status":"M\u00e2y v\u00e0 n\u1eafng","predictability":"25%"},{"date":"2026-12-23T00:00:00.000000","high":"36","low":"24","status":"M\u1ed9t v\u00e0i c\u01a1n m\u01b0a r\u00e0o","predictability":"60%"},{"date":"2026-12-24T00:00:00.000000","high":"37","low":"24","status":"N\u1eafng xuy\u00ean qua m\u00e2y ti t\u00edch","predictability":"6%"},{"date":"2026-12-25T00:00:00.000000","high":"34","low":"25","status":"M\u1ed9t ch\u00fat m\u01b0a","predictability":"55%"}]}];
+    const elements = {
+      province: document.querySelector("#province-select"),
+      date: document.querySelector("#date-select"),
+      city: document.querySelector("#hero-city"),
+      heroDate: document.querySelector("#hero-date"),
+      status: document.querySelector("#hero-status"),
+      icon: document.querySelector("#hero-icon"),
+      temperature: document.querySelector("#hero-temp"),
+      range: document.querySelector("#hero-range"),
+      rain: document.querySelector("#hero-rain"),
+      humidity: document.querySelector("#humidity"),
+      wind: document.querySelector("#wind"),
+      air: document.querySelector("#air-quality"),
+      uv: document.querySelector("#uv"),
+      strip: document.querySelector("#forecast-strip"),
+      table: document.querySelector("#province-table"),
+      tableDate: document.querySelector("#table-date"),
+      note: document.querySelector("#data-note"),
+      message: document.querySelector("#status"),
+      refresh: document.querySelector("#refresh-button"),
+    };
+
+    let data = normalizeData(WEATHER_DATA);
+    let listenersAttached = false;
+
+    function normalizeData(rows) {
+      if (!Array.isArray(rows)) throw new Error("Dữ liệu thời tiết không hợp lệ.");
+      return rows
+        .filter((row) => row && row.province && Array.isArray(row.forecast))
+        .map((row) => ({
+          province: String(row.province),
+          address: String(row.address || row.province),
+          date: row.date || "",
+          current: row.current || {},
+          air: row.air || {},
+          forecast: row.forecast
+            .filter((day) => day && day.date)
+            .map((day) => ({
+              date: day.date,
+              high: day.high ?? "",
+              low: day.low ?? "",
+              status: day.status || "Chưa có thông tin",
+              predictability: day.predictability || "",
+            }))
+            .sort((a, b) => new Date(a.date) - new Date(b.date)),
+        }))
+        .sort((a, b) => a.province.localeCompare(b.province, "vi"));
+    }
+
+    function parseDate(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatDate(value, weekday = true) {
+      const date = parseDate(value);
+      if (!date) return "Chưa có ngày";
+      return new Intl.DateTimeFormat("vi-VN", weekday
+        ? { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }
+        : { day: "2-digit", month: "2-digit" }).format(date);
+    }
+
+    function dayName(value) {
+      const date = parseDate(value);
+      return date ? new Intl.DateTimeFormat("vi-VN", { weekday: "short" }).format(date) : "—";
+    }
+
+    function weatherEmoji(description = "") {
+      const status = description.toLocaleLowerCase("vi");
+      if (status.includes("dông") || status.includes("giông")) return "⛈️";
+      if (status.includes("mưa")) return "🌧️";
+      if (status.includes("nắng")) return "☀️";
+      if (status.includes("mây")) return "☁️";
+      return "🌤️";
+    }
+
+    function selectedLocation() {
+      return data.find((location) => location.province === elements.province.value);
+    }
+
+    function selectedForecast(location) {
+      return location?.forecast.find((day) => day.date === elements.date.value);
+    }
+
+    function initialize() {
+      const provinces = data.map((location) => location.province);
+      elements.province.replaceChildren(...provinces.map((province) => {
+        const option = document.createElement("option");
+        option.value = province;
+        option.textContent = province;
+        return option;
+      }));
+      if (!provinces.length) throw new Error("Không tìm thấy dữ liệu tỉnh thành.");
+      elements.province.value = provinces.includes("Hà Nội") ? "Hà Nội" : provinces[0];
+      if (!listenersAttached) {
+        elements.province.addEventListener("change", renderLocation);
+        elements.date.addEventListener("change", () => renderSelectedDay(true));
+        elements.refresh.addEventListener("click", refreshData);
+        listenersAttached = true;
+      }
+      renderLocation();
+      elements.note.textContent = `Đang dùng dữ liệu API được lưu kèm file · ${data.length} tỉnh/thành · ${data[0]?.forecast.length || 0} ngày dự báo.`;
+      elements.message.textContent = "File HTML dùng được ngay; dữ liệu mẫu được lưu bên trong để không phụ thuộc kết nối khi mở.";
+    }
+
+    function renderLocation() {
+      const location = selectedLocation();
+      if (!location) return;
+      const previouslySelectedDate = elements.date.value;
+      const availableDates = [...new Set(location.forecast.map((day) => day.date))];
+      const currentDate = location.date?.slice(0, 10);
+      elements.date.replaceChildren(...availableDates.map((dateValue) => {
+        const option = document.createElement("option");
+        option.value = dateValue;
+        option.textContent = formatDate(dateValue);
+        return option;
+      }));
+      elements.date.value = availableDates.includes(previouslySelectedDate)
+        ? previouslySelectedDate
+        : (availableDates.includes(currentDate) ? currentDate : (availableDates[0] || ""));
+      renderMetrics(location);
+      renderForecastStrip(location);
+      renderSelectedDay(false);
+      renderProvinceTable();
+    }
+
+    function renderMetrics(location) {
+      const current = location.current || {};
+      const wind = current.wind || {};
+      const uv = current.uv_index || {};
+      elements.humidity.textContent = current.humidity || "—";
+      elements.wind.textContent = wind.index
+        ? `${wind.index}${wind.unit || ""}${wind.direction ? ` · ${wind.direction}` : ""}`
+        : "—";
+      elements.air.textContent = location.air.index
+        ? `${location.air.status || "AQI"} · ${location.air.index}`
+        : (location.air.status || "—");
+      elements.uv.textContent = uv.index
+        ? `${uv.index}${uv.status ? ` ${uv.status}` : ""}`
+        : "—";
+    }
+
+    function renderForecastStrip(location) {
+      elements.strip.replaceChildren();
+      location.forecast.forEach((day) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "day-card";
+        button.setAttribute("aria-pressed", String(day.date === elements.date.value));
+        button.setAttribute("aria-label", `${formatDate(day.date)}, ${day.status}, cao ${day.high} độ, thấp ${day.low} độ`);
+
+        const weekday = document.createElement("div");
+        weekday.className = "day-weekday";
+        weekday.textContent = dayName(day.date);
+        const date = document.createElement("div");
+        date.className = "day-date";
+        date.textContent = formatDate(day.date, false);
+        const icon = document.createElement("div");
+        icon.className = "day-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = weatherEmoji(day.status);
+        const status = document.createElement("div");
+        status.className = "day-status";
+        status.textContent = day.status;
+        const temps = document.createElement("div");
+        temps.className = "day-temps";
+        temps.append(`${day.high || "—"}°`);
+        const low = document.createElement("span");
+        low.textContent = `${day.low || "—"}°`;
+        temps.append(low);
+
+        button.append(weekday, date, icon, status, temps);
+        button.addEventListener("click", () => {
+          elements.date.value = day.date;
+          renderSelectedDay(true);
+        });
+        elements.strip.append(button);
+      });
+    }
+
+    function renderSelectedDay(updateStrip) {
+      const location = selectedLocation();
+      const day = selectedForecast(location);
+      if (!location || !day) return;
+      elements.city.textContent = location.address;
+      elements.heroDate.textContent = formatDate(day.date);
+      elements.status.textContent = day.status;
+      elements.icon.textContent = weatherEmoji(day.status);
+      elements.temperature.textContent = `${day.high || "—"}°`;
+      elements.range.textContent = `Cao nhất ${day.high || "—"}°   ·   Thấp nhất ${day.low || "—"}°`;
+      elements.rain.textContent = day.predictability
+        ? `Khả năng mưa: ${day.predictability}`
+        : "Chưa có thông tin khả năng mưa";
+      elements.tableDate.textContent = `Dự báo ngày ${formatDate(day.date)}`;
+      if (updateStrip) {
+        elements.strip.querySelectorAll(".day-card").forEach((card, index) => {
+          card.setAttribute("aria-pressed", String(location.forecast[index]?.date === day.date));
+        });
+      }
+      renderProvinceTable();
+    }
+
+    function renderProvinceTable() {
+      const date = elements.date.value;
+      elements.table.replaceChildren();
+      data.forEach((location) => {
+        const day = location.forecast.find((item) => item.date === date);
+        if (!day) return;
+        const row = document.createElement("tr");
+        if (location.province === elements.province.value) row.className = "selected";
+        const values = [
+          location.province,
+          `${weatherEmoji(day.status)}  ${day.status}`,
+          `${day.high || "—"}°`,
+          `${day.low || "—"}°`,
+          day.predictability || "—",
+        ];
+        values.forEach((value, index) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          if (index === 2) cell.className = "temp-high";
+          if (index === 3) cell.className = "temp-low";
+          row.append(cell);
+        });
+        row.tabIndex = 0;
+        row.setAttribute("aria-label", `${location.province}, ${day.status}, cao ${day.high} độ, thấp ${day.low} độ`);
+        const selectProvince = () => {
+          elements.province.value = location.province;
+          renderLocation();
+        };
+        row.addEventListener("click", selectProvince);
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectProvince();
+          }
+        });
+        elements.table.append(row);
+      });
+    }
+
+    async function refreshData() {
+      elements.refresh.disabled = true;
+      elements.message.textContent = "Đang thử lấy dữ liệu mới từ API...";
+      try {
+        const response = await fetch(API_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error(`API trả về HTTP ${response.status}.`);
+        const result = await response.json();
+        if (result.code !== 200 || !Array.isArray(result.data)) {
+          throw new Error(result.message || "Phản hồi API không đúng định dạng.");
+        }
+        const latest = normalizeData(result.data.map((row) => ({
+          province: row.province,
+          address: row.address,
+          date: row.date,
+          current: row.current_weather || {},
+          air: row.air_quality || {},
+          forecast: row.forecast || [],
+        })));
+        if (!latest.length) throw new Error("API không trả về dự báo hợp lệ.");
+        const previousProvince = elements.province.value;
+        data = latest;
+        initialize();
+        if (data.some((location) => location.province === previousProvince)) {
+          elements.province.value = previousProvince;
+          renderLocation();
+        }
+        elements.note.textContent = `Dữ liệu vừa được tải trực tiếp từ API · ${data.length} tỉnh/thành.`;
+        elements.message.textContent = "Đã cập nhật dữ liệu thời tiết.";
+      } catch (error) {
+        elements.message.textContent = `Không tải trực tiếp được: ${error.message}. Trình duyệt có thể chặn CORS; dữ liệu lưu trong file vẫn dùng được.`;
+      } finally {
+        elements.refresh.disabled = false;
+      }
+    }
+
+    try {
+      initialize();
+    } catch (error) {
+      elements.city.textContent = "Không đọc được dữ liệu thời tiết";
+      elements.message.textContent = error.message;
+    }
+  </script>
+</body>
+</html>
